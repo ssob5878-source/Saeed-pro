@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1024" viewBox="0 0 1536 1024">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#FFF0BB"/><stop offset=".55" stop-color="#DBB568"/><stop offset="1" stop-color="#A77A31"/></linearGradient>
+    <linearGradient id="monitor" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#132f39"/><stop offset="1" stop-color="#0a232c"/></linearGradient>
+    <linearGradient id="tablet" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#031f27"/><stop offset="1" stop-color="#031720"/></linearGradient>
+    <linearGradient id="laptop" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#092c37"/><stop offset="1" stop-color="#06242e"/></linearGradient>
+    <linearGradient id="phone" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#24474e"/><stop offset=".5" stop-color="#12313d"/><stop offset="1" stop-color="#203139"/></linearGradient>
+    <filter id="blur2" x="-.3" y="-.3" width="1.6" height="1.6"><feGaussianBlur stdDeviation="3.3"/></filter>
+    <filter id="blur1" x="-.3" y="-.3" width="1.6" height="1.6"><feGaussianBlur stdDeviation="1.4"/></filter>
+    <g id="sp"><path d="M85 58H60Q43 58 43 75Q43 90 61 90H68Q85 90 85 106Q85 123 66 123H43M101 123V58H120Q141 58 141 79Q141 98 120 98H101" stroke="url(#gold)" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+  </defs>
+  <g>
+    <rect x="394" y="187" width="79" height="64" rx="12" fill="url(#monitor)" filter="url(#blur2)"/>
+    <use href="#sp" transform="translate(433 219) scale(.48) translate(-92 -90.5)"/>
+    <rect x="476" y="296" width="43" height="39" rx="6" fill="url(#tablet)" filter="url(#blur1)"/>
+    <use href="#sp" transform="translate(498 316) scale(.22) translate(-92 -90.5)"/>
+    <rect x="584" y="269" width="56" height="48" rx="8" fill="url(#laptop)" filter="url(#blur2)"/>
+    <use href="#sp" transform="translate(612 292) scale(.34) translate(-92 -90.5)"/>
+    <rect x="695" y="306" width="34" height="41" rx="4" fill="url(#phone)" filter="url(#blur1)"/>
+    <use href="#sp" transform="translate(713 324) scale(.20) translate(-92 -90.5)"/>
+    <rect x="94" y="693" width="74" height="50" rx="6" fill="#05141a" filter="url(#blur2)"/>
+    <use href="#sp" transform="translate(131 718) scale(.51) translate(-92 -90.5)"/>
+  </g>
+</svg>

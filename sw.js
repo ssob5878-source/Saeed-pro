@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saeed-pro-pwa-v2';
+const CACHE_NAME = 'saeed-pro-pwa-v3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -6,7 +6,8 @@ const APP_SHELL = [
   './icon-192-v2.png',
   './icon-512-v2.png',
   './icon-maskable-512-v2.png',
-  './apple-touch-icon-v2.png'
+  './apple-touch-icon-v2.png',
+  './brand-overlay-v3.svg'
 ];
 
 self.addEventListener('install', event => {

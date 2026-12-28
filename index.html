@@ -16,7 +16,7 @@ header,.row,.identity,nav button,.actions{display:flex;align-items:center;gap:12
 header,.row{justify-content:space-between}
 header{padding:14px 2%;position:relative;height:94px}
 .identity{position:absolute;left:50%;transform:translateX(-50%);direction:ltr;white-space:nowrap}
-.mark{display:block;width:84px;aspect-ratio:100/71;background:var(--scene) 40% 2.45%/1536% auto;mask-image:radial-gradient(ellipse,#000 63%,transparent 78%)}
+.mark{display:block;flex:none;width:60px;aspect-ratio:1;background:url('icon-192-v2.png') center/contain no-repeat}
 .identity div{border-left:1px solid var(--line);padding-left:16px;text-align:center}
 strong{display:block;font:bold 32px Arial;letter-spacing:3px;color:var(--gold)}
 .actions,#theme{border:1px solid var(--line);border-radius:28px;padding:2px 9px;gap:2px;background:var(--panel)}
@@ -28,11 +28,11 @@ aside{padding:14px 9px;display:flex;flex-direction:column;justify-content:space-
 nav button{width:100%;padding:16px 12px;margin-bottom:6px}
 nav .on{box-shadow:inset -3px 0 #27c6ab;background:linear-gradient(90deg,#008e7859,#008e7815)}
 .about{max-width:220px;margin-inline:auto;text-align:center;padding:12px;color:var(--soft)}
-.about:before{content:'';display:block;aspect-ratio:220/198;background:var(--scene) 1.8% 66.5%/698% auto;mask-image:linear-gradient(transparent,#000 50%,#000 94%,transparent)}
+.about:before{content:'';display:block;aspect-ratio:220/198;background:url('brand-overlay-v3.svg') 1.8% 66.5%/698% auto,var(--scene) 1.8% 66.5%/698% auto;mask-image:linear-gradient(transparent,#000 50%,#000 94%,transparent)}
 .about strong{font-size:20px;margin:12px 0}
 main{container-type:inline-size}
 .hero{position:relative;isolation:isolate;display:grid;align-content:center;min-height:max(245px,24cqw);padding:12px 3%;background:#031319;border-radius:18px;overflow:hidden;color:white}
-.hero:before{content:'';position:absolute;inset:0 auto 0 0;width:68%;background:var(--scene) 33.9% 13.8%/200% auto;mask-image:linear-gradient(90deg,#000 68%,transparent);z-index:-1}
+.hero:before{content:'';position:absolute;inset:0 auto 0 0;width:68%;background:url('brand-overlay-v3.svg') 33.9% 13.8%/200% auto,var(--scene) 33.9% 13.8%/200% auto;mask-image:linear-gradient(90deg,#000 68%,transparent);z-index:-1}
 h1{font-size:clamp(23px,3cqw,46px);line-height:1.5;margin:0}
 .hero p{margin:10px 0 20px;color:#e4e4da;font-size:clamp(15px,1.6cqw,22px)}
 .cta{justify-self:start;font-weight:bold;background:linear-gradient(115deg,#ffe4a5,#d4af37);color:#17221c;padding:10px 26px;box-shadow:0 5px 24px #d4af3725}
@@ -85,7 +85,7 @@ article a{padding:25px 8px 14px}h2{font-size:20px}
 </style>
 <body>
 <header><div class="actions"><button class="mobile" onclick="drawer(true)" aria-label="القائمة" data-i="menu"></button><button id="bell" onclick="updates()" aria-label="التحديثات" data-i="bell"></button><button onclick="searchNow()" aria-label="بحث" data-i="search"></button></div>
-<div class="identity"><i class="mark"></i><div><strong>SAEED PRO</strong>منظومة مشاريع رقمية متكاملة</div></div>
+<div class="identity"><i class="mark" aria-hidden="true"></i><div><strong>SAEED PRO</strong>منظومة مشاريع رقمية متكاملة</div></div>
 <button id="theme" aria-label="تبديل المظهر"></button></header>
 <div class="layout"><div id="shade" onclick="drawer(false)"></div>
 <aside><nav><button class="mobile" onclick="drawer(false)">× إغلاق</button></nav>
@@ -260,5 +260,5 @@ function render(){
  if(!grid.children.length)grid.innerHTML='<p style="grid-column:1/-1">'+(filter===-2?'اضغط على القلب لإضافة مشروع إلى المفضلة.':'لم نجد مشروعًا مطابقًا. جرّب كلمة أخرى.')+'</p>'
 }
 buttons[0].classList.add('on');render()
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=2')
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=3')
 </script></body></html>
