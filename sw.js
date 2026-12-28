@@ -1,10 +1,12 @@
-const CACHE_NAME = 'saeed-pro-pwa-v1';
+const CACHE_NAME = 'saeed-pro-pwa-v2';
 const APP_SHELL = [
   './',
   './index.html',
-  './manifest.json',
-  './icon-192.png',
-  './icon-512.png'
+  './manifest.json?v=2',
+  './icon-192-v2.png',
+  './icon-512-v2.png',
+  './icon-maskable-512-v2.png',
+  './apple-touch-icon-v2.png'
 ];
 
 self.addEventListener('install', event => {
@@ -18,7 +20,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))))
+      .then(keys => Promise.all(keys.filter(key => key.startsWith('saeed-pro-pwa-') && key !== CACHE_NAME).map(key => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
