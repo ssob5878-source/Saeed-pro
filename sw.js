@@ -27,7 +27,7 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
+  if (event.request.method !== 'GET' || event.request.cache === 'no-store') return;
   const requestUrl = new URL(event.request.url);
   if (requestUrl.origin !== self.location.origin) return;
 
@@ -51,4 +51,10 @@ self.addEventListener('fetch', event => {
       return response;
     }))
   );
+});
+
+self.addEventListener('notificationclick', event => {
+ if (!['sp-health','sp-test'].includes(event.notification.tag)) return;
+ event.notification.close();
+ event.waitUntil(self.clients.openWindow(new URL('./#monitor',self.registration.scope).href));
 });
