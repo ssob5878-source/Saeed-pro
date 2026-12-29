@@ -477,16 +477,22 @@ function openPanel(){
  save('watch-unread',0);decorate();tab='all'
  modal('<div id="healthPanel"></div>');paint()
 }
-function activate(){
- if(location.hash==='#monitor')save('watch-on',1)
- if(!on()&&location.hash!=='#monitor')return
+async function activate(){
+ const token=location.hash.match(/^#monitor-([a-f0-9]{48})$/)?.[1]
+ if(token)window.history.replaceState(null,'',location.pathname+location.search)
+ const value=token||get('watch-device')
+ if(!value||!globalThis.crypto?.subtle)return
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))
+ if(Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')!=='8fac15359e2b2d47cc388c9eefdb822b2f78b40d882eb79f09eef78614b2130d')return
+ if(token){save('watch-device',token);save('watch-on',1)}
+ if(!token&&!on())return
  if(!enabled){
  enabled=true;bell.onclick=openPanel;decorate()
  new MutationObserver(decorate).observe(grid,{childList:true})
  const auto=()=>{if(!document.hidden&&Date.now()-(history().at(-1)?.t||0)>=900000)scan()}
  setInterval(auto,60000);document.addEventListener('visibilitychange',auto);window.addEventListener('online',auto);auto()
  }
- if(location.hash==='#monitor'){window.history.replaceState(null,'',location.pathname+location.search);openPanel()}
+ if(token){window.history.replaceState(null,'',location.pathname+location.search);openPanel()}
 }
 window.addEventListener('hashchange',activate);activate()
 })()
