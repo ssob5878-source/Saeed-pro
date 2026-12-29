@@ -105,6 +105,27 @@ article:hover img{box-shadow:0 0 0 3px var(--panel),0 0 0 4px var(--gold)}
 #notice:empty{display:none}
 @media(max-width:760px){.portalShare{justify-self:center}}article{container-type:inline-size}@container(max-width:165px){.tools{grid-template-columns:repeat(3,1fr)}.tools span{display:none}}
 @media(prefers-reduced-motion:no-preference){dialog[open]{animation:rise .2s ease-out}article img{transition:box-shadow .25s}@keyframes rise{from{opacity:0;transform:translateY(10px)}}}
+#popup:has(#healthPanel){width:min(510px,95vw);max-width:95vw;padding:18px;max-height:90dvh}
+#healthPanel{font-size:14px;text-align:right}
+.watchBrand{color:var(--gold);font:bold 11px Arial;letter-spacing:2px;direction:ltr;text-align:right;padding-top:6px}
+#healthPanel h2{margin:3px 0;font-size:24px}
+#healthPanel small{font-size:12px;line-height:1.7;color:var(--soft);display:block}
+.metrics,.watchBar{display:flex;gap:6px;margin:14px 0}
+.metrics span,.watchBar button{flex:1;text-align:center;border:1px solid var(--line);border-radius:12px;padding:8px 0;font-size:12px;background:#719e9010}
+.metrics b{display:block;font-size:23px}
+.watchBar button{float:none;font-weight:bold;font-size:14px;min-height:44px}
+#scanNow{background:linear-gradient(120deg,#ffe3a2,#d4af37);color:#142821}
+#healthPanel p{font-size:12px;color:var(--soft)}
+#readings{max-height:34dvh;overflow:auto;margin:10px 0;overscroll-behavior:contain}
+#readings>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 3px;border-bottom:1px solid var(--line)}
+#readings span{font-size:12px;text-align:left;max-width:52%}
+[data-state]{color:var(--soft)}
+[data-state=ok]{color:var(--accent)}
+[data-state=slow]{color:var(--gold)}
+[data-state=down]{color:#ff8793}
+.light [data-state=down]{color:#ad2440}
+.pulseDot{position:absolute;right:15px;top:17px;width:9px;height:9px;background:currentColor;border-radius:50%;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 12%,transparent)}
+#bell.unread[data-count]:after{content:attr(data-count);color:white;font:bold 10px/16px Arial;min-width:16px;width:auto;height:16px;border-radius:10px;top:0;right:0;background:#bd304b}
 </style>
 <body>
 <header><div class="actions"><button class="mobile" onclick="drawer(true)" aria-label="القائمة" data-i="menu"></button><button id="bell" onclick="updates()" aria-label="التحديثات" data-i="bell"></button><button onclick="searchNow()" aria-label="بحث" data-i="search"></button></div>
@@ -329,5 +350,145 @@ function render(){
  if(!grid.children.length)grid.innerHTML='<p style="grid-column:1/-1">'+(filter===-2?'اضغط على القلب لإضافة مشروع إلى المفضلة.':'لم نجد مشروعًا مطابقًا. جرّب كلمة أخرى.')+'</p>'
 }
 buttons[0].classList.add('on');render()
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=3')
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=4')
+
+;(()=>{
+const key='watch-v1',on=()=>get('watch-on')==='1'
+const list=[['portal',0,'SAEED PRO','','https://ssob5878-source.github.io/Saeed-pro/'],...items]
+const labels={ok:'يعمل',slow:'بطيء',down:'خلل مؤكد',unknown:'غير متحقق',pending:'بانتظار الفحص'}
+const date=t=>new Date(t).toLocaleString('ar-EG',{timeZone:'Asia/Aden',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
+const history=()=>{try{return JSON.parse(get(key)||'[]').filter(x=>x.t>Date.now()-2592000000)}catch{return []}}
+let busy=false,tab='all',enabled=false
+async function probe([id,,name,,url]){
+ const start=performance.now(),ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000)
+ try{
+ const request=async(u,method='GET')=>fetch(u,{signal:ctrl.signal,credentials:'omit',cache:'no-store',method,referrerPolicy:'no-referrer'})
+ const apk=url.endsWith('.apk'),r=await request(url,apk?'HEAD':'GET')
+ const fail=res=>({s:[404,410].includes(res.status)||res.status>=500?'down':'unknown',why:'HTTP '+res.status})
+ if(!r.ok)return fail(r)
+ if(apk){
+ if(!/android.package|octet-stream/i.test(r.headers.get('content-type')||''))return {s:'unknown',why:'نوع الملف غير واضح'}
+ }else{
+ const html=await r.text(),title=html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]||''
+ const expected=({'Saeedpro-tet':'قطع غيار','saeed-podcast':'SAEED PODCAST',hadra:'حضرموت',tahad:'تحد',mama:'مطبخ'})[id]||name
+ if(!title.includes(expected)||!/<(button|main|input|script)\b/i.test(html))return {s:'unknown',why:'محتوى غير مطابق'}
+ const src=html.match(/<script[^>]*\bsrc=["']([^"']+\.js[^"']*)["']/i)?.[1]
+ if(src&&/id=["']root["']/.test(html)){
+ const asset=new URL(src,r.url)
+ if(asset.origin===location.origin&&asset.pathname.startsWith(new URL(url).pathname)){
+ const js=await request(asset,'HEAD')
+ if(!js.ok)return fail(js)
+ if(!/javascript/i.test(js.headers.get('content-type')||''))return {s:'unknown',why:'ملف التشغيل غير واضح'}
+ }}
+ }
+ const ms=Math.round(performance.now()-start)
+ return {s:ms>4000?'slow':'ok',ms}
+ }catch(e){return {s:'unknown',why:e.name==='AbortError'?'انتهت المهلة':'قيود المتصفح أو الشبكة'}}
+ finally{clearTimeout(timer)}
+}
+const current=()=>document.getElementById('healthPanel')
+function decorate(){
+ const rows=history(),last=rows.at(-1)
+ const count=Number(get('watch-unread'))||0
+ bell.classList.toggle('unread',!!count)
+ bell.dataset.count=count||''
+ bell.setAttribute('aria-label','مراقبة المشاريع '+count)
+ for(const a of grid.querySelectorAll('article>a')){
+ const card=a.parentNode
+ let dot=card.querySelector('.pulseDot')
+ if(!dot){dot=document.createElement('i');dot.className='pulseDot';card.append(dot)}
+ const id=list.find(x=>x[4]===a.href)?.[0],state=last?.r[id]?.s||'pending'
+ dot.dataset.state=state;dot.title=labels[state]+(last?' • '+date(last.t):'');dot.setAttribute('aria-label',dot.title)
+ }
+}
+function paint(){
+ const panel=current()
+ if(!panel||!popup.open)return
+ const h=history(),last=h.at(-1),r=last?.r||{},counts=s=>Object.values(r).filter(x=>x.s===s).length
+ const measured=h.flatMap(x=>Object.values(x.r)).filter(x=>['ok','slow','down'].includes(x.s))
+ const ratio=measured.length?Math.round(1000*measured.filter(x=>x.s!=='down').length/measured.length)/10+'%':'—'
+ const events=h.slice().reverse().flatMap(x=>(x.events||[]).map(e=>[x.t,e]))
+ panel.innerHTML='<div class="watchBrand">SAEED PRO &nbsp; / &nbsp; LIVE</div><h2>نبض المشاريع</h2><small>'+(!navigator.onLine?'الجهاز غير متصل · آخر النتائج محفوظة':last?'آخر فحص بتوقيت عدن · '+date(last.t):'لم يكتمل الفحص الأول')+'</small>'+
+ '<div class="metrics">'+['ok','slow','down','unknown'].map(k=>'<span data-state="'+k+'"><b>'+counts(k)+'</b>'+labels[k]+'</span>').join('')+'</div>'+
+ '<div class="watchBar"><button id="scanNow" '+(busy?'disabled':'')+'>'+(busy?'جارٍ الفحص…':'فحص الآن')+'</button><button id="watchTab">'+(tab==='all'?'السجل ('+events.length+')':'المشاريع')+'</button></div>'+
+ '<p>نجاح الفحوصات المحسومة خلال ٣٠ يومًا · <b>'+ratio+'</b> · '+h.length+' جولة</p><div id="readings"></div>'+
+ '<small>يقيس الفحص تحميل الصفحة من جهازك. البطء فوق ٤ ثوانٍ. المواقع التي تمنع القراءة تظهر بالرمادي. السجل محلي، ويتجدد كل ١٥ دقيقة أثناء عرض البوابة.</small><div class="watchBar"><button id="watchNews">التحديثات</button><button id="watchOff">إخفاء المراقبة هنا</button></div>'
+ const target=panel.querySelector('#readings')
+ function line(name,state,info){
+ const row=document.createElement('div'),a=document.createElement('strong'),b=document.createElement('span')
+ a.textContent=name;b.dataset.state=state;b.textContent=info;row.append(a,b);target.append(row)
+ }
+ if(tab==='all')for(const [id,,name] of list){
+ const x=r[id]||{s:'pending'}
+ line(name,x.s,labels[x.s]+(x.ms!=null?' · '+x.ms+' مللي ث':x.why?' · '+x.why:''))
+ }else{
+ for(const [t,[id,s]] of events.slice(0,100))line(list.find(v=>v[0]===id)?.[2]||id,s,(s==='ok'?'عاد للعمل':labels[s])+' · '+date(t))
+ if(!events.length)target.textContent='لا توجد تغيّرات مؤكدة حتى الآن.'
+ }
+ if('Notification' in window && 'serviceWorker' in navigator){
+ const push=document.createElement('button')
+ const refresh=()=>{push.textContent=Notification.permission==='denied'?'الإشعارات محظورة':get('local-alerts')==='1'&&Notification.permission==='granted'?'إيقاف إشعارات الجهاز':'تفعيل إشعارات الجهاز'}
+ refresh()
+ push.onclick=async()=>{
+ if(get('local-alerts')==='1'&&Notification.permission==='granted'){save('local-alerts',0);refresh();return}
+ if(await Notification.requestPermission()==='granted'){
+ save('local-alerts',1)
+ navigator.serviceWorker.ready.then(sw=>sw.showNotification('SAEED PRO',{body:'تم تفعيل تنبيهات الفحص أثناء فتح البوابة',lang:'ar',dir:'rtl',tag:'sp-test'})).catch(()=>{})
+ }
+ refresh()
+ }
+ const wrap=document.createElement('div');wrap.className='watchBar';wrap.append(push);panel.append(wrap)
+ }
+ panel.querySelector('#scanNow').onclick=scan
+ panel.querySelector('#watchTab').onclick=()=>{tab=tab==='all'?'log':'all';paint()}
+ panel.querySelector('#watchNews').onclick=()=>{popup.close();updates()}
+ panel.querySelector('#watchOff').onclick=()=>{save('watch-on','0');location.replace(location.pathname+location.search);location.reload()}
+}
+async function scan(){
+ if(busy||!enabled)return;if(!navigator.onLine){paint();return}
+ busy=true;paint()
+ try{
+ const h=history(),r={},events=[],queue=list.slice()
+ await Promise.all(Array.from({length:4},async()=>{
+ while(queue.length){
+ const item=queue.shift(),id=item[0]
+ let x=await probe(item)
+ if(x.s==='down'||x.s==='slow'){await new Promise(done=>setTimeout(done,1500));x=await probe(item)}
+ r[id]=x
+ const before=h.findLast(y=>y.r[id]&&y.r[id].s!=='unknown')?.r[id]?.s
+ if(x.s!=='unknown'&&before!==x.s&&(before||x.s!=='ok'))events.push([id,x.s])
+ }
+ }))
+ if(!enabled||!navigator.onLine)return
+ const t=Date.now()
+ h.push({t,r,events})
+ let records=h.slice(-2880)
+ while(records.length){try{localStorage.setItem('portal-'+key,JSON.stringify(records));break}catch{records=records.slice(Math.ceil(records.length/4))}}
+ if(events.length&&get('local-alerts')==='1'&&window.Notification?.permission==='granted'&&navigator.serviceWorker){
+ const body=events.map(([id,s])=>list.find(v=>v[0]===id)[2]+' · '+(s==='ok'?'عاد للعمل':labels[s])).join('، ')
+ navigator.serviceWorker.ready.then(sw=>sw.showNotification('SAEED PRO · نبض المشاريع',{body,lang:'ar',dir:'rtl',tag:'sp-health',icon:'./icon-192-v2.png'})).catch(()=>{})
+ }
+ const watching=popup.open&&current()
+ if(events.length&&!watching)save('watch-unread',(Number(get('watch-unread'))||0)+events.length)
+ decorate()
+ }finally{busy=false;paint()}
+}
+function openPanel(){
+ save('watch-unread',0);decorate();tab='all'
+ modal('<div id="healthPanel"></div>');paint()
+}
+function activate(){
+ if(location.hash==='#monitor')save('watch-on',1)
+ if(!on()&&location.hash!=='#monitor')return
+ if(!enabled){
+ enabled=true;bell.onclick=openPanel;decorate()
+ new MutationObserver(decorate).observe(grid,{childList:true})
+ const auto=()=>{if(!document.hidden&&Date.now()-(history().at(-1)?.t||0)>=900000)scan()}
+ setInterval(auto,60000);document.addEventListener('visibilitychange',auto);window.addEventListener('online',auto);auto()
+ }
+ if(location.hash==='#monitor'){window.history.replaceState(null,'',location.pathname+location.search);openPanel()}
+}
+window.addEventListener('hashchange',activate);activate()
+})()
+
 </script></body></html>
